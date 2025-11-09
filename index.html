@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Resizer - by Rubel Mahmud</title>
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .card {
+    margin: 30px 12px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 18px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    width: 92%;
+    max-width: 420px;
+    padding: 22px;
+    text-align: center;
+  }
+
+  h1 {
+    color: #333;
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+
+  .file-input label {
+    display: inline-block;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    color: white;
+    padding: 10px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .file-input label:hover {
+    transform: scale(1.05);
+  }
+
+  .file-input input {
+    display: none;
+  }
+
+  .inputs {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 18px;
+    gap: 10px;
+  }
+
+  .input-group {
+    width: 47%;
+  }
+
+  .input-group label {
+    color: #555;
+    font-size: 14px;
+    display: block;
+    margin-bottom: 4px;
+    text-align: left;
+  }
+
+  .input-group input {
+    width: 100%;
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    background: #f9f9f9;
+    color: #333;
+    font-size: 15px;
+  }
+
+  .aspect {
+    color: #333;
+    font-size: 14px;
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+    gap: 10px;
+  }
+
+  button, a.download {
+    width: 48%;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 15px;
+    text-decoration: none;
+    text-align: center;
+  }
+
+  button {
+    background: linear-gradient(90deg, #11998e, #38ef7d);
+  }
+
+  a.download {
+    background: linear-gradient(90deg, #f7971e, #ffd200);
+    color: #222;
+    font-weight: bold;
+    display: none;
+  }
+
+  .status {
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+  }
+
+  .preview-container {
+    margin-top: 15px;
+  }
+
+  .preview-container img {
+    width: 100px;
+    height: auto;
+    border-radius: 10px;
+    margin: 5px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>🖼️ Image Resizer</h1>
+
+    <div class="file-input">
+      <label for="upload">📂 Choose Files</label>
+      <input type="file" id="upload" accept="image/*" multiple>
+    </div>
+
+    <div class="inputs">
+      <div class="input-group">
+        <label for="width">Enter Width (px)</label>
+        <input type="number" id="width" placeholder="Type Here">
+      </div>
+      <div class="input-group">
+        <label for="height">Enter Height (px)</label>
+        <input type="number" id="height" placeholder="Type Here">
+      </div>
+    </div>
+
+    <div class="aspect">
+      <input type="checkbox" id="aspect">
+      <label for="aspect">Maintain Aspect Ratio</label>
+    </div>
+
+    <div class="buttons">
+      <button id="resizeBtn">Resize</button>
+      <a id="downloadBtn" class="download" download>Download</a>
+    </div>
+
+    <div class="status" id="statusText"></div>
+    <div class="preview-container" id="previewContainer"></div>
+  </div>
+
+<script>
+  const upload = document.getElementById('upload');
+  const resizeBtn = document.getElementById('resizeBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const previewContainer = document.getElementById('previewContainer');
+  const aspectCheck = document.getElementById('aspect');
+  const statusText = document.getElementById('statusText');
+
+  let images = [];
+  let resizedImageURLs = [];
+
+  upload.addEventListener('change', (e) => {
+    images = Array.from(e.target.files);
+    previewContainer.innerHTML = '';
+    resizedImageURLs = [];
+    statusText.textContent = '';
+
+    images.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = document.createElement('img');
+        img.src = event.target.result;
+        previewContainer.appendChild(img);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    resizeBtn.textContent = images.length > 1 ? "Resize All" : "Resize";
+    downloadBtn.style.display = "none";
+  });
+
+  resizeBtn.addEventListener('click', () => {
+    const width = parseInt(document.getElementById('width').value);
+    const height = parseInt(document.getElementById('height').value);
+
+    if (!images.length) {
+      statusText.style.color = 'red';
+      statusText.textContent = "⚠️ Please choose image(s) first!";
+      return;
+    }
+
+    if (!width && !height) {
+      statusText.style.color = 'red';
+      statusText.textContent = "⚠️ Please enter width or height!";
+      return;
+    }
+
+    statusText.style.color = '#444';
+    statusText.textContent = "⏳ Resizing... Please wait.";
+
+    previewContainer.innerHTML = '';
+    resizedImageURLs = [];
+
+    setTimeout(() => {
+      images.forEach((file, index) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.src = event.target.result;
+          img.onload = () => {
+            let newWidth = width || img.width;
+            let newHeight = height || img.height;
+
+            if (aspectCheck.checked && width && !height) {
+              newHeight = img.height * (width / img.width);
+            } else if (aspectCheck.checked && height && !width) {
+              newWidth = img.width * (height / img.height);
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = newWidth;
+            canvas.height = newHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, newWidth, newHeight);
+
+            const resizedData = canvas.toDataURL('image/png');
+            resizedImageURLs.push(resizedData);
+
+            const preview = document.createElement('img');
+            preview.src = resizedData;
+            previewContainer.appendChild(preview);
+
+            if (index === images.length - 1) {
+              statusText.style.color = 'green';
+              statusText.textContent = "✅ Resizing complete! Click Download.";
+              downloadBtn.style.display = "inline-block";
+            }
+          };
+        };
+        reader.readAsDataURL(file);
+      });
+    }, 300);
+  });
+
+  downloadBtn.addEventListener('click', () => {
+    resizedImageURLs.forEach((url, i) => {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `resized_${i + 1}.png`;
+      a.click();
+    });
+  });
+</script>
+</body>
+</html>
