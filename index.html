@@ -1,282 +1,715 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Image Resizer - by Rubel Mahmud</title>
-<style>
-  body {
-    font-family: 'Poppins', sans-serif;
-    background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
-    min-height: 100vh;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-  }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Resizer Pro</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
-  .card {
-    margin: 30px 12px;
-    background: rgba(255, 255, 255, 0.9);
-    border-radius: 18px;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
-    width: 92%;
-    max-width: 420px;
-    padding: 22px;
-    text-align: center;
-  }
+        :root {
+            /* Light Theme Variables */
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary: #64748b;
+            --bg-body: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --border: #e2e8f0;
+            --input-bg: #ffffff;
+            --preview-bg: #f8fafc;
+            --radius: 20px;
+            --shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
+        }
 
-  h1 {
-    color: #333;
-    font-size: 22px;
-    margin-bottom: 12px;
-  }
+        /* Dark Theme Variables */
+        .dark-theme {
+            --primary: #6366f1;
+            --primary-hover: #818cf8;
+            --secondary: #94a3b8;
+            --bg-body: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --border: #334155;
+            --input-bg: #0f172a;
+            --preview-bg: #334155;
+            --shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.3);
+        }
 
-  .file-input label {
-    display: inline-block;
-    background: linear-gradient(90deg, #667eea, #764ba2);
-    color: white;
-    padding: 10px 16px;
-    border-radius: 12px;
-    cursor: pointer;
-    transition: 0.3s;
-  }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; transition: background 0.3s, color 0.3s, border 0.3s; }
 
-  .file-input label:hover {
-    transform: scale(1.05);
-  }
+        body {
+            background: var(--bg-body);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: var(--text-main);
+        }
 
-  .file-input input {
-    display: none;
-  }
+        /* --- Layout & Responsive --- */
+        .main-wrapper {
+            width: 100%;
+            max-width: 520px; /* Mobile Default */
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
 
-  .inputs {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 18px;
-    gap: 10px;
-  }
+        /* Desktop Adjustments */
+        @media (min-width: 768px) {
+            .main-wrapper { max-width: 800px; }
+            .app-card { padding: 40px !important; }
+            .preview-grid { grid-template-columns: repeat(4, 1fr) !important; }
+            .features-grid { padding: 0 50px; }
+        }
 
-  .input-group {
-    width: 47%;
-  }
+        /* Header */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; padding: 0 10px;
+        }
+        
+        .logo-area { display: flex; align-items: center; gap: 10px; }
+        .logo-icon { 
+            color: var(--primary); background: var(--card-bg); 
+            padding: 8px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .app-title { font-size: 1.5rem; font-weight: 800; color: var(--text-main); }
+        .app-badge { 
+            background: rgba(79, 70, 229, 0.1); color: var(--primary); 
+            font-size: 0.7rem; padding: 4px 8px; border-radius: 20px; font-weight: 700;
+        }
 
-  .input-group label {
-    color: #555;
-    font-size: 14px;
-    display: block;
-    margin-bottom: 4px;
-    text-align: left;
-  }
+        .theme-toggle {
+            background: var(--card-bg); border: 1px solid var(--border);
+            color: var(--text-main); width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .theme-toggle:hover { border-color: var(--primary); color: var(--primary); }
 
-  .input-group input {
-    width: 100%;
-    padding: 8px;
-    border-radius: 10px;
-    border: 1px solid #ccc;
-    background: #f9f9f9;
-    color: #333;
-    font-size: 15px;
-  }
+        /* Card */
+        .app-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            border: 1px solid var(--border);
+        }
 
-  .aspect {
-    color: #333;
-    font-size: 14px;
-    margin-top: 12px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
+        /* Clear Button */
+        .top-bar { display: flex; justify-content: flex-end; margin-bottom: 15px; display: none; }
+        .btn-clear {
+            background: #fee2e2; color: #ef4444; border: none;
+            padding: 6px 15px; border-radius: 30px; font-size: 0.85rem; font-weight: 600;
+            cursor: pointer; display: flex; align-items: center; gap: 6px;
+        }
+        .dark-theme .btn-clear { background: rgba(239, 68, 68, 0.2); }
 
-  .buttons {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 15px;
-    gap: 10px;
-  }
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            background: var(--preview-bg);
+            position: relative;
+        }
+        .upload-area:hover { border-color: var(--primary); background: rgba(79, 70, 229, 0.05); }
 
-  button, a.download {
-    width: 48%;
-    padding: 10px;
-    border: none;
-    border-radius: 10px;
-    color: #fff;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.3s;
-    font-size: 15px;
-    text-decoration: none;
-    text-align: center;
-  }
+        .upload-icon { color: var(--primary); margin-bottom: 15px; }
+        .upload-text h3 { font-size: 1.1rem; margin-bottom: 5px; }
+        .upload-text p { font-size: 0.9rem; color: var(--secondary); margin-bottom: 15px; }
+        .file-types {
+            font-size: 0.75rem; background: var(--card-bg); padding: 5px 10px;
+            border-radius: 6px; border: 1px solid var(--border); color: var(--secondary);
+        }
+        input[type="file"] { position: absolute; top:0; left:0; width:100%; height:100%; opacity: 0; cursor: pointer; }
 
-  button {
-    background: linear-gradient(90deg, #11998e, #38ef7d);
-  }
+        /* Preview Grid */
+        .preview-section { display: none; margin-top: 10px; }
+        .preview-header { display: flex; justify-content: space-between; margin-bottom: 15px; color: var(--secondary); font-size: 0.9rem; font-weight: 600; }
+        
+        .preview-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;
+            max-height: 400px; overflow-y: auto; padding: 2px;
+        }
 
-  a.download {
-    background: linear-gradient(90deg, #f7971e, #ffd200);
-    color: #222;
-    font-weight: bold;
-    display: none;
-  }
+        .preview-card {
+            background: var(--preview-bg); border-radius: 12px; padding: 10px;
+            border: 1px solid var(--border); position: relative;
+        }
+        .img-box {
+            width: 100%; padding-top: 75%; position: relative; border-radius: 8px; overflow: hidden; background: var(--card-bg);
+        }
+        .img-box img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+        .preview-card.zoomable .img-box { cursor: zoom-in; }
 
-  .status {
-    margin-top: 10px;
-    font-size: 14px;
-    font-weight: 500;
-    color: #333;
-  }
+        .file-info {
+            display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.7rem; color: var(--text-main); font-weight: 600;
+        }
+        .badge { background: var(--card-bg); padding: 3px 6px; border-radius: 4px; border: 1px solid var(--border); white-space: nowrap; }
 
-  .preview-container {
-    margin-top: 15px;
-  }
+        /* Action Buttons */
+        .actions-grid { display: none; grid-template-columns: 1fr; gap: 10px; margin-top: 25px; }
+        @media (min-width: 600px) { .actions-grid { grid-template-columns: repeat(3, 1fr); } }
 
-  .preview-container img {
-    width: 100px;
-    height: auto;
-    border-radius: 10px;
-    margin: 5px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-  }
-</style>
+        .action-btn {
+            background: var(--card-bg); border: 1px solid var(--border); padding: 15px;
+            border-radius: 12px; text-align: left; cursor: pointer; transition: 0.2s;
+            display: flex; flex-direction: column; gap: 5px;
+        }
+        .action-btn:hover { border-color: var(--primary); transform: translateY(-3px); box-shadow: var(--shadow); }
+        
+        .icon-box { color: var(--primary); margin-bottom: 5px; }
+        .action-btn h4 { font-size: 0.95rem; font-weight: 700; }
+        .action-btn p { font-size: 0.75rem; color: var(--secondary); }
+
+        /* Download Button */
+        .download-all {
+            width: 100%; background: var(--primary); color: white; padding: 16px;
+            border: none; border-radius: 12px; font-size: 1rem; font-weight: 600;
+            margin-top: 25px; cursor: pointer; display: none; align-items: center; justify-content: center; gap: 10px;
+        }
+        .download-all:hover { background: var(--primary-hover); }
+
+        /* Trust Signals */
+        .features-grid {
+            display: flex; justify-content: space-between; margin-top: 30px;
+            border-top: 1px solid var(--border); padding-top: 25px;
+        }
+        .feat-item { text-align: center; }
+        .feat-item svg { color: var(--primary); margin-bottom: 5px; }
+        .feat-item span { font-size: 0.75rem; color: var(--secondary); display: block; font-weight: 600; }
+
+        /* Footer */
+        footer { margin-top: 40px; text-align: center; color: var(--secondary); font-size: 0.9rem; }
+        footer strong { color: var(--primary); }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(5px);
+            z-index: 1000; display: flex; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden; transition: 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        
+        .modal-box {
+            background: var(--card-bg); width: 90%; max-width: 420px; padding: 30px;
+            border-radius: 20px; border: 1px solid var(--border);
+            transform: scale(0.95); transition: 0.3s;
+        }
+        .modal-overlay.active .modal-box { transform: scale(1); }
+
+        .modal-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 20px; color: var(--text-main); }
+        
+        .control-group { margin-bottom: 18px; }
+        .control-label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--secondary); margin-bottom: 8px; }
+        .input-row { display: flex; gap: 10px; }
+        
+        .form-input { 
+            width: 100%; padding: 12px; background: var(--input-bg); border: 1px solid var(--border); 
+            border-radius: 10px; color: var(--text-main); outline: none; 
+        }
+        .form-input:focus { border-color: var(--primary); }
+
+        .btn-modal { width: 100%; padding: 14px; border-radius: 10px; font-weight: 600; cursor: pointer; border: none; margin-top: 10px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-secondary { background: var(--preview-bg); color: var(--text-main); margin-bottom: 10px; }
+
+        /* Lightbox */
+        .lightbox {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9);
+            z-index: 2000; display: flex; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden; transition: 0.3s;
+        }
+        .lightbox.active { opacity: 1; visibility: visible; }
+        .lightbox img { max-width: 90%; max-height: 90vh; border-radius: 8px; }
+        .lb-close { position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.2); border: none; width: 40px; height: 40px; border-radius: 50%; color: white; font-size: 24px; cursor: pointer; }
+
+    </style>
 </head>
 <body>
-  <div class="card">
-    <h1>🖼️ Image Resizer</h1>
 
-    <div class="file-input">
-      <label for="upload">📂 Choose Files</label>
-      <input type="file" id="upload" accept="image/*" multiple>
+    <div class="main-wrapper">
+        
+        <header>
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                </div>
+                <div>
+                    <div class="app-title">Resizer Pro</div>
+                    <span class="app-badge">Batch Editor</span>
+                </div>
+            </div>
+            <button class="theme-toggle" id="themeBtn" title="Toggle Dark Mode">
+                <svg id="moonIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                <svg id="sunIcon" style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            </button>
+        </header>
+
+        <div class="app-card">
+            
+            <div class="top-bar" id="topBar">
+                <button class="btn-clear" id="clearBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    Clear All
+                </button>
+            </div>
+
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <div class="upload-text">
+                    <h3>Select Images</h3>
+                    <p>Drag & drop or tap to browse</p>
+                </div>
+                <span class="file-types">Supports JPG, PNG, WEBP</span>
+                <input type="file" id="fileInput" multiple accept="image/*">
+            </div>
+
+            <div class="preview-section" id="previewSection">
+                <div class="preview-header">
+                    <span id="fileCount">0 Files Selected</span>
+                    <span id="statusLabel">Waiting for action...</span>
+                </div>
+                <div class="preview-grid" id="previewGrid"></div>
+            </div>
+
+            <div class="actions-grid" id="actionArea">
+                <div class="action-btn" onclick="openModal('compress')">
+                    <div class="icon-box"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg></div>
+                    <h4>Compress Only</h4>
+                    <p>Reduce size, keep pixels</p>
+                </div>
+                <div class="action-btn" onclick="openModal('resize')">
+                    <div class="icon-box"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg></div>
+                    <h4>Resize Dimensions</h4>
+                    <p>Change width & height</p>
+                </div>
+                <div class="action-btn" onclick="openModal('both')">
+                    <div class="icon-box"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg></div>
+                    <h4>Compress & Resize</h4>
+                    <p>Optimize everything</p>
+                </div>
+            </div>
+
+            <button class="download-all" id="downloadBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Download All Images
+            </button>
+
+            <div class="features-grid" id="featuresGrid">
+                <div class="feat-item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+                    <span>Lightning Fast</span>
+                </div>
+                <div class="feat-item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    <span>100% Secure</span>
+                </div>
+                <div class="feat-item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                    <span>HD Quality</span>
+                </div>
+            </div>
+
+        </div>
+
+        <footer>
+            &copy; 2026 Resizer Pro. Developed by <strong><a style="text-decoration: none;" href="https://www.facebook.com/share/1DA7ZgvPzC/" >Rubel Mahmud</a></strong>
+        </footer>
     </div>
 
-    <div class="inputs">
-      <div class="input-group">
-        <label for="width">Enter Width (px)</label>
-        <input type="number" id="width" placeholder="Type Here">
-      </div>
-      <div class="input-group">
-        <label for="height">Enter Height (px)</label>
-        <input type="number" id="height" placeholder="Type Here">
-      </div>
+    <!-- Universal Config Modal -->
+    <div class="modal-overlay" id="configModal">
+        <div class="modal-box">
+            <h3 class="modal-title" id="modalTitle">Settings</h3>
+
+            <!-- 1. Format Selection -->
+            <div class="control-group">
+                <label class="control-label">Output Format</label>
+                <select id="formatSelect" class="form-input">
+                    <option value="original">Original Format</option>
+                    <option value="image/jpeg">JPG / JPEG</option>
+                    <option value="image/png">PNG (Lossless)</option>
+                    <option value="image/webp">WEBP (Best for Web)</option>
+                </select>
+            </div>
+
+            <!-- 2. Dimensions (Conditional) -->
+            <div id="dimControls" class="control-group" style="display:none;">
+                <label class="control-label">New Dimensions (px)</label>
+                <div class="input-row">
+                    <input type="number" id="widthInput" class="form-input" placeholder="Width">
+                    <input type="number" id="heightInput" class="form-input" placeholder="Height">
+                </div>
+                <div style="margin-top:8px; font-size:0.85rem; color:var(--secondary);">
+                    <input type="checkbox" id="aspectRatio" checked> Maintain Aspect Ratio
+                </div>
+            </div>
+
+            <!-- 3. Compression / Target Size -->
+            <div id="compControls" class="control-group">
+                <label class="control-label">Compression Mode</label>
+                <select id="compMode" class="form-input" onchange="toggleCompInputs()">
+                    <option value="quality">By Quality Level</option>
+                    <option value="target">Target File Size (KB)</option>
+                </select>
+                
+                <div id="qualityInputBox" style="margin-top:10px;">
+                    <label class="control-label">Quality Level</label>
+                    <select id="qualitySelect" class="form-input">
+                        <option value="0.92">High (Standard)</option>
+                        <option value="0.75">Medium (Balanced)</option>
+                        <option value="0.5">Low (Small Size)</option>
+                    </select>
+                </div>
+
+                <div id="targetInputBox" style="margin-top:10px; display:none;">
+                    <label class="control-label">Target Size (Max KB)</label>
+                    <input type="number" id="targetKB" class="form-input" placeholder="e.g. 100">
+                    <p style="font-size:0.75rem; color:var(--secondary); margin-top:5px;">We'll try to get under this size.</p>
+                </div>
+            </div>
+
+            <button class="btn-modal btn-primary" id="startBtn">Start Processing</button>
+            <button class="btn-modal btn-secondary" onclick="closeModal()">Cancel</button>
+        </div>
     </div>
 
-    <div class="aspect">
-      <input type="checkbox" id="aspect">
-      <label for="aspect">Maintain Aspect Ratio</label>
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox">
+        <button class="lb-close" id="lbClose">&times;</button>
+        <img src="" id="lbImg">
     </div>
 
-    <div class="buttons">
-      <button id="resizeBtn">Resize</button>
-      <a id="downloadBtn" class="download" download>Download</a>
-    </div>
+    <script>
+        // --- State Management ---
+        let files = [];
+        let processedFiles = [];
+        let activeMode = ''; // 'compress', 'resize', 'both'
 
-    <div class="status" id="statusText"></div>
-    <div class="preview-container" id="previewContainer"></div>
-  </div>
+        // --- Elements ---
+        const fileInput = document.getElementById('fileInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const previewSection = document.getElementById('previewSection');
+        const previewGrid = document.getElementById('previewGrid');
+        const actionArea = document.getElementById('actionArea');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const topBar = document.getElementById('topBar');
+        const featuresGrid = document.getElementById('featuresGrid');
+        const fileCount = document.getElementById('fileCount');
+        const statusLabel = document.getElementById('statusLabel');
+        const themeBtn = document.getElementById('themeBtn');
 
-<script>
-  const upload = document.getElementById('upload');
-  const resizeBtn = document.getElementById('resizeBtn');
-  const downloadBtn = document.getElementById('downloadBtn');
-  const previewContainer = document.getElementById('previewContainer');
-  const aspectCheck = document.getElementById('aspect');
-  const statusText = document.getElementById('statusText');
+        // Modal
+        const modal = document.getElementById('configModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const dimControls = document.getElementById('dimControls');
+        const compControls = document.getElementById('compControls');
+        const startBtn = document.getElementById('startBtn');
 
-  let images = [];
-  let resizedImageURLs = [];
+        // Inputs
+        const widthInput = document.getElementById('widthInput');
+        const heightInput = document.getElementById('heightInput');
+        const formatSelect = document.getElementById('formatSelect');
+        const compMode = document.getElementById('compMode');
+        const qualitySelect = document.getElementById('qualitySelect');
+        const targetKB = document.getElementById('targetKB');
 
-  upload.addEventListener('change', (e) => {
-    images = Array.from(e.target.files);
-    previewContainer.innerHTML = '';
-    resizedImageURLs = [];
-    statusText.textContent = '';
+        // --- Theme Logic ---
+        let isDark = localStorage.getItem('theme') === 'dark';
+        if(isDark) document.body.classList.add('dark-theme');
+        updateThemeIcon();
 
-    images.forEach(file => {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const img = document.createElement('img');
-        img.src = event.target.result;
-        previewContainer.appendChild(img);
-      };
-      reader.readAsDataURL(file);
-    });
+        themeBtn.addEventListener('click', () => {
+            isDark = !isDark;
+            document.body.classList.toggle('dark-theme', isDark);
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            updateThemeIcon();
+        });
 
-    resizeBtn.textContent = images.length > 1 ? "Resize All" : "Resize";
-    downloadBtn.style.display = "none";
-  });
+        function updateThemeIcon() {
+            document.getElementById('moonIcon').style.display = isDark ? 'none' : 'block';
+            document.getElementById('sunIcon').style.display = isDark ? 'block' : 'none';
+        }
 
-  resizeBtn.addEventListener('click', () => {
-    const width = parseInt(document.getElementById('width').value);
-    const height = parseInt(document.getElementById('height').value);
-
-    if (!images.length) {
-      statusText.style.color = 'red';
-      statusText.textContent = "⚠️ Please choose image(s) first!";
-      return;
-    }
-
-    if (!width && !height) {
-      statusText.style.color = 'red';
-      statusText.textContent = "⚠️ Please enter width or height!";
-      return;
-    }
-
-    statusText.style.color = '#444';
-    statusText.textContent = "⏳ Resizing... Please wait.";
-
-    previewContainer.innerHTML = '';
-    resizedImageURLs = [];
-
-    setTimeout(() => {
-      images.forEach((file, index) => {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          const img = new Image();
-          img.src = event.target.result;
-          img.onload = () => {
-            let newWidth = width || img.width;
-            let newHeight = height || img.height;
-
-            if (aspectCheck.checked && width && !height) {
-              newHeight = img.height * (width / img.width);
-            } else if (aspectCheck.checked && height && !width) {
-              newWidth = img.width * (height / img.height);
+        // --- File Handling ---
+        fileInput.addEventListener('change', (e) => {
+            if(e.target.files.length > 0) {
+                files = [...files, ...Array.from(e.target.files)];
+                // Initial width set
+                const img = new Image();
+                img.src = URL.createObjectURL(files[0]);
+                img.onload = () => { widthInput.value = img.naturalWidth; }
+                
+                renderPreview(files, false);
+                toggleUI(true);
             }
+            fileInput.value = '';
+        });
 
-            const canvas = document.createElement('canvas');
-            canvas.width = newWidth;
-            canvas.height = newHeight;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, newWidth, newHeight);
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            files = []; processedFiles = [];
+            toggleUI(false);
+        });
 
-            const resizedData = canvas.toDataURL('image/png');
-            resizedImageURLs.push(resizedData);
+        function toggleUI(hasFiles) {
+            uploadArea.style.display = hasFiles ? 'none' : 'block';
+            featuresGrid.style.display = hasFiles ? 'none' : 'flex';
+            previewSection.style.display = hasFiles ? 'block' : 'none';
+            actionArea.style.display = hasFiles ? 'grid' : 'none';
+            topBar.style.display = hasFiles ? 'flex' : 'none';
+            downloadBtn.style.display = 'none';
+            if(hasFiles) fileCount.innerText = `${files.length} Files Selected`;
+        }
 
-            const preview = document.createElement('img');
-            preview.src = resizedData;
-            previewContainer.appendChild(preview);
+        function formatBytes(bytes) {
+            if(bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
 
-            if (index === images.length - 1) {
-              statusText.style.color = 'green';
-              statusText.textContent = "✅ Resizing complete! Click Download.";
-              downloadBtn.style.display = "inline-block";
+        function renderPreview(list, isProcessed) {
+            previewGrid.innerHTML = '';
+            statusLabel.innerText = isProcessed ? "Processing Complete" : "Waiting...";
+            
+            list.forEach((item) => {
+                const url = isProcessed ? item.url : URL.createObjectURL(item);
+                const div = document.createElement('div');
+                div.className = isProcessed ? 'preview-card zoomable' : 'preview-card';
+                
+                if(isProcessed) {
+                    div.onclick = () => {
+                        document.getElementById('lbImg').src = url;
+                        document.getElementById('lightbox').classList.add('active');
+                    }
+                }
+
+                const imgBox = document.createElement('div');
+                imgBox.className = 'img-box';
+                const img = document.createElement('img');
+                img.src = url;
+                imgBox.appendChild(img);
+                
+                const info = document.createElement('div');
+                info.className = 'file-info';
+                
+                if(!isProcessed) {
+                    // 1. File Size Badge
+                    const spanSize = document.createElement('span');
+                    spanSize.className = 'badge';
+                    spanSize.innerText = formatBytes(item.size);
+                    info.appendChild(spanSize);
+
+                    // 2. Dimensions Badge
+                    const spanDim = document.createElement('span');
+                    spanDim.className = 'badge';
+                    spanDim.innerText = '...'; // Placeholder while loading
+                    info.appendChild(spanDim);
+
+                    // Load Image to get Dimensions
+                    const tempImg = new Image();
+                    tempImg.onload = function() {
+                        spanDim.innerText = `${this.naturalWidth}×${this.naturalHeight}`;
+                    };
+                    tempImg.src = url;
+
+                } else {
+                    const spanFormat = document.createElement('span');
+                    spanFormat.className = 'badge';
+                    // Derive format from MIME or Name
+                    let ext = item.name.split('.').pop().toUpperCase();
+                    spanFormat.innerText = ext;
+                    info.appendChild(spanFormat);
+                }
+
+                div.appendChild(imgBox);
+                div.appendChild(info);
+                previewGrid.appendChild(div);
+            });
+
+            if(isProcessed) {
+                actionArea.style.display = 'none';
+                downloadBtn.style.display = 'flex';
             }
-          };
-        };
-        reader.readAsDataURL(file);
-      });
-    }, 300);
-  });
+        }
 
-  downloadBtn.addEventListener('click', () => {
-    resizedImageURLs.forEach((url, i) => {
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `resized_${i + 1}.png`;
-      a.click();
-    });
-  });
-</script>
+        // --- Modal & Logic ---
+        window.openModal = function(mode) {
+            activeMode = mode;
+            modal.classList.add('active');
+            
+            // Reset visibility
+            dimControls.style.display = 'none';
+            compControls.style.display = 'none';
+
+            if(mode === 'compress') {
+                modalTitle.innerText = "Compress Settings";
+                compControls.style.display = 'block';
+            } else if(mode === 'resize') {
+                modalTitle.innerText = "Resize Dimensions";
+                dimControls.style.display = 'block';
+            } else {
+                modalTitle.innerText = "Compress & Resize";
+                dimControls.style.display = 'block';
+                compControls.style.display = 'block';
+            }
+        }
+
+        window.closeModal = function() { modal.classList.remove('active'); }
+
+        window.toggleCompInputs = function() {
+            const isTarget = compMode.value === 'target';
+            document.getElementById('qualityInputBox').style.display = isTarget ? 'none' : 'block';
+            document.getElementById('targetInputBox').style.display = isTarget ? 'block' : 'none';
+        }
+
+        // --- Processing Core ---
+        startBtn.addEventListener('click', async () => {
+            startBtn.innerText = "Processing...";
+            startBtn.disabled = true;
+
+            const userW = parseInt(widthInput.value);
+            const userH = parseInt(heightInput.value);
+            const keepRatio = document.getElementById('aspectRatio').checked;
+            const outputFormat = formatSelect.value;
+            
+            // Compression settings
+            const isTargetMode = compMode.value === 'target';
+            const targetSizeKB = parseInt(targetKB.value);
+            const standardQuality = parseFloat(qualitySelect.value);
+
+            try {
+                const promises = files.map(file => processImage({
+                    file, userW, userH, keepRatio, outputFormat, 
+                    isTargetMode, targetSizeKB, standardQuality, activeMode
+                }));
+
+                processedFiles = await Promise.all(promises);
+                
+                closeModal();
+                renderPreview(processedFiles, true);
+
+            } catch (err) {
+                alert("Error processing images: " + err);
+            } finally {
+                startBtn.innerText = "Start Processing";
+                startBtn.disabled = false;
+            }
+        });
+
+        function processImage(params) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(params.file);
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.src = e.target.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let w = img.naturalWidth;
+                        let h = img.naturalHeight;
+
+                        // 1. Resize Dimensions
+                        if(params.activeMode !== 'compress' && (params.userW || params.userH)) {
+                            if(params.keepRatio) {
+                                const ratio = w / h;
+                                if(params.userW) { w = params.userW; h = w / ratio; }
+                                else if(params.userH) { h = params.userH; w = h * ratio; }
+                            } else {
+                                if(params.userW) w = params.userW;
+                                if(params.userH) h = params.userH;
+                            }
+                        }
+
+                        canvas.width = w; canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+
+                        // 2. Determine Output Format
+                        let mime = params.outputFormat;
+                        if(mime === 'original') mime = params.file.type;
+                        if(mime === 'image/png') {
+                            // PNG ignores quality in toDataURL, it is lossless
+                            resolve({
+                                url: canvas.toDataURL(mime),
+                                name: getNewFileName(params.file.name, mime)
+                            });
+                            return;
+                        }
+
+                        // 3. Compression Logic (JPG/WEBP)
+                        let quality = params.standardQuality;
+                        let dataUrl = '';
+
+                        if(params.isTargetMode && params.targetSizeKB > 0 && params.activeMode !== 'resize') {
+                            // Iterative compression for Target KB
+                            let minQ = 0.1, maxQ = 1.0;
+                            let attempt = 0;
+                            
+                            // Binary search-like approach (simplified loop)
+                            quality = 0.9;
+                            dataUrl = canvas.toDataURL(mime, quality);
+                            
+                            while(attempt < 10) {
+                                let sizeKB = Math.round((dataUrl.length * 3 / 4) / 1024);
+                                if(sizeKB <= params.targetSizeKB) break; // Reached target
+                                
+                                quality -= 0.1;
+                                if(quality < 0.1) quality = 0.1;
+                                dataUrl = canvas.toDataURL(mime, quality);
+                                if(quality === 0.1) break; // Can't go lower
+                                attempt++;
+                            }
+
+                        } else {
+                            // Standard Quality
+                            if(params.activeMode === 'resize') quality = 0.95; // High quality for pure resize
+                            dataUrl = canvas.toDataURL(mime, quality);
+                        }
+
+                        resolve({
+                            url: dataUrl,
+                            name: getNewFileName(params.file.name, mime)
+                        });
+                    };
+                };
+            });
+        }
+
+        function getNewFileName(oldName, mime) {
+            const namePart = oldName.substring(0, oldName.lastIndexOf('.')) || oldName;
+            let ext = 'jpg';
+            if(mime.includes('png')) ext = 'png';
+            if(mime.includes('webp')) ext = 'webp';
+            return `${namePart}_pro.${ext}`;
+        }
+
+        // --- Download ---
+        downloadBtn.addEventListener('click', () => {
+            processedFiles.forEach((item, index) => {
+                const link = document.createElement('a');
+                link.href = item.url;
+                link.download = item.name;
+                setTimeout(() => link.click(), index * 300);
+            });
+        });
+
+        // Lightbox Close
+        document.getElementById('lbClose').onclick = () => document.getElementById('lightbox').classList.remove('active');
+        document.getElementById('lightbox').onclick = (e) => {
+             if(e.target === document.getElementById('lightbox')) document.getElementById('lightbox').classList.remove('active');
+        }
+
+    </script>
 </body>
 </html>
